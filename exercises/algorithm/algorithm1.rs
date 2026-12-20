@@ -2,8 +2,6 @@
 	single linked list merge
 	This problem requires you to merge two ordered singly linked lists into one ordered singly linked list
 */
-// I AM NOT DONE
-
 use std::fmt::{self, Display, Formatter};
 use std::ptr::NonNull;
 use std::vec::*;
@@ -69,15 +67,51 @@ impl<T> LinkedList<T> {
             },
         }
     }
-	pub fn merge(list_a:LinkedList<T>,list_b:LinkedList<T>) -> Self
-	{
-		//TODO
-		Self {
-            length: 0,
-            start: None,
-            end: None,
+	pub fn merge(list_a: LinkedList<T>, list_b: LinkedList<T>) -> Self
+    where
+        T: PartialOrd,
+    {
+        let mut merged = LinkedList::new();
+        let mut a = list_a.start;
+        let mut b = list_b.start;
+
+        while a.is_some() || b.is_some() {
+            let next_node = match (a, b) {
+                (Some(pa), Some(pb)) => unsafe {
+                    if (*pa.as_ptr()).val <= (*pb.as_ptr()).val {
+                        a = (*pa.as_ptr()).next;
+                        Some(pa)
+                    } else {
+                        b = (*pb.as_ptr()).next;
+                        Some(pb)
+                    }
+                },
+                (Some(pa), None) => {
+                    a = unsafe { (*pa.as_ptr()).next };
+                    Some(pa)
+                }
+                (None, Some(pb)) => {
+                    b = unsafe { (*pb.as_ptr()).next };
+                    Some(pb)
+                }
+                (None, None) => None,
+            };
+
+            if let Some(node) = next_node {
+                unsafe {
+                    (*node.as_ptr()).next = None;
+                    let tail = merged.end;
+                    match tail {
+                        None => merged.start = Some(node),
+                        Some(end) => (*end.as_ptr()).next = Some(node),
+                    }
+                    merged.end = Some(node);
+                    merged.length += 1;
+                }
+            }
         }
-	}
+        merged
+    }
 }
 
 impl<T> Display for LinkedList<T>
